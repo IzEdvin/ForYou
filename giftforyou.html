@@ -2,353 +2,581 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>3D Interactive Flower</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Gift For You</title>
   <style>
-    html, body {
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+      height: 100vh;
+      width: 100vw;
       overflow: hidden;
-      background: #0d1019;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
       touch-action: none;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
     canvas {
-      display: block;
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      background: radial-gradient(circle at 50% 45%, #1d2233 0%, #0d1019 60%, #07080d 100%);
-    }
-    #hint {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: rgba(255,255,255,0.5);
-      font-size: 13px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
       pointer-events: none;
+      z-index: 2;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Glowing shiny gift box */
+    .gift-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.35s ease;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .gift-wrapper:hover {
+      transform: scale(1.06);
+    }
+
+    .gift-wrapper:active {
+      transform: scale(0.95);
+    }
+
+    .gift-wrapper.hidden {
+      opacity: 0;
+      transform: scale(0.1);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .gift-box {
+      position: relative;
+      width: 140px;
+      height: 110px;
+      background: linear-gradient(135deg, #ff2a5f 0%, #c80036 55%, #7a0022 100%);
+      border-radius: 10px;
+      box-shadow:
+        0 0 30px rgba(255, 60, 120, 0.7),
+        0 0 70px rgba(255, 190, 60, 0.35),
+        inset 0 2px 12px rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+    }
+
+    /* Glossy shine sweep */
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: shine 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shine {
+      0% { left: -60%; }
+      55%, 100% { left: 130%; }
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 100%;
+      background: linear-gradient(90deg, #ffd700, #fff4a3, #e6ac00);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.7);
+    }
+
+    .gift-lid {
+      position: relative;
+      width: 158px;
+      height: 34px;
+      background: linear-gradient(135deg, #ff4778 0%, #d4003b 60%, #8f0029 100%);
+      border-radius: 8px;
+      margin-bottom: -4px;
+      z-index: 2;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        0 0 25px rgba(255, 80, 130, 0.6),
+        inset 0 2px 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .gift-lid .gift-ribbon-v {
+      width: 24px;
+    }
+
+    .bow {
+      position: relative;
+      width: 80px;
+      height: 34px;
+      margin-bottom: -6px;
+      z-index: 3;
+    }
+
+    .bow::before,
+    .bow::after {
+      content: "";
+      position: absolute;
+      width: 38px;
+      height: 28px;
+      border: 6px solid #ffd700;
+      border-radius: 50% 50% 0 50%;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
+    }
+
+    .bow::before {
+      left: 2px;
+      transform: rotate(25deg);
+    }
+
+    .bow::after {
+      right: 2px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-25deg);
+    }
+
+    .tap-hint {
+      margin-top: 22px;
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      animation: pulseText 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* Shockwave ring */
+    .shockwave {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 215, 130, 0.9);
+      box-shadow: 0 0 25px rgba(255, 100, 150, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+    }
+
+    .shockwave.active {
+      animation: expandRing 0.75s ease-out forwards;
+    }
+
+    @keyframes expandRing {
+      0% {
+        width: 20px;
+        height: 20px;
+        opacity: 1;
+      }
+      100% {
+        width: 520px;
+        height: 520px;
+        opacity: 0;
+      }
+    }
+
+    /* Revealed 3D red flower + text */
+    .reveal {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.3);
+      pointer-events: none;
+      transition: opacity 0.9s ease 0.2s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+    }
+
+    .reveal.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    /* 3D viewport for the flower */
+    .flower-stage {
+      width: 240px;
+      height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 800px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .flower-stage:active {
+      cursor: grabbing;
+    }
+
+    .flower-3d {
+      position: relative;
+      width: 180px;
+      height: 240px;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 0 24px rgba(255, 30, 70, 0.65));
+      will-change: transform;
+    }
+
+    /* 3D stem made of 2 crossed planes so it stays thick from every angle */
+    .stem {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 8px;
+      height: 125px;
+      background: linear-gradient(180deg, #2d8a4e, #164f2a);
+      border-radius: 4px;
+      transform: translateX(-50%);
+      backface-visibility: visible;
+    }
+
+    .stem.s2 {
+      transform: translateX(-50%) rotateY(90deg);
+    }
+
+    .leaf {
+      position: absolute;
+      bottom: 42px;
+      width: 44px;
+      height: 22px;
+      background: linear-gradient(135deg, #3bbf67, #1b6b37);
+      border-radius: 100% 0 100% 0;
+      backface-visibility: visible;
+    }
+
+    .leaf.left {
+      left: calc(50% - 42px);
+      transform: rotate(-20deg) rotateY(15deg);
+    }
+
+    .leaf.right {
+      right: calc(50% - 42px);
+      transform: scaleX(-1) rotate(-20deg) rotateY(-15deg);
+    }
+
+    .blossom {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 120px;
+      height: 120px;
+      transform: translateX(-50%);
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Same petal graphics, tilted outward slightly in 3D */
+    .petal {
+      position: absolute;
+      width: 58px;
+      height: 76px;
+      background: radial-gradient(circle at 30% 25%, #ff5c7a, #d90429 65%, #780016 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      transform-origin: bottom center;
+      bottom: 50%;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.25);
+      backface-visibility: visible;
+    }
+
+    /* Front layer of 6 petals */
+    .petal.front:nth-child(1) { transform: rotate(0deg)   translateY(-6px) rotateX(-16deg) translateZ(6px); }
+    .petal.front:nth-child(2) { transform: rotate(60deg)  translateY(-6px) rotateX(-16deg) translateZ(6px); }
+    .petal.front:nth-child(3) { transform: rotate(120deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
+    .petal.front:nth-child(4) { transform: rotate(180deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
+    .petal.front:nth-child(5) { transform: rotate(240deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
+    .petal.front:nth-child(6) { transform: rotate(300deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
+
+    /* Slight back layer of 6 petals for real 3D thickness when spun around */
+    .petal.back:nth-child(7)  { transform: rotate(30deg)  translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+    .petal.back:nth-child(8)  { transform: rotate(90deg)  translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+    .petal.back:nth-child(9)  { transform: rotate(150deg) translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+    .petal.back:nth-child(10) { transform: rotate(210deg) translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+    .petal.back:nth-child(11) { transform: rotate(270deg) translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+    .petal.back:nth-child(12) { transform: rotate(330deg) translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
+
+    /* 3D yellow glowing center made of crossed discs */
+    .flower-center {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0, #ffba08);
+      box-shadow: 0 0 16px rgba(255, 200, 40, 0.9);
+      backface-visibility: visible;
+    }
+
+    .flower-center.c1 { transform: translateZ(10px); }
+    .flower-center.c2 { transform: translateZ(-10px); }
+    .flower-center.c3 { transform: rotateY(90deg); }
+    .flower-center.c4 { transform: rotateX(90deg); }
+
+    .spin-hint {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 229, 236, 0.55);
+      transition: opacity 0.5s ease;
+    }
+
+    .message-text {
+      margin-top: 14px;
+      font-size: 1.5rem;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      color: #ffe5ec;
+      text-shadow: 0 0 18px rgba(255, 77, 109, 0.8);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s ease 0.55s, transform 0.8s ease 0.55s;
+    }
+
+    .reveal.show .message-text {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reset-btn {
+      margin-top: 24px;
+      padding: 10px 26px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
     }
   </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-  <div id="hint">Drag to spin the flower</div>
+  <canvas id="particles"></canvas>
+  <div class="shockwave" id="shockwave"></div>
+
+  <div class="scene">
+    <div class="gift-wrapper" id="gift" role="button" aria-label="Open gift box">
+      <div class="bow"></div>
+      <div class="gift-lid">
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="gift-box">
+        <div class="gift-ribbon-v"></div>
+      </div>
+      <div class="tap-hint">Tap to open</div>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="flower-stage" id="flowerStage">
+        <div class="flower-3d" id="flower3d">
+          <div class="stem s1"></div>
+          <div class="stem s2"></div>
+          <div class="leaf left"></div>
+          <div class="leaf right"></div>
+          <div class="blossom">
+            <div class="petal front"></div>
+            <div class="petal front"></div>
+            <div class="petal front"></div>
+            <div class="petal front"></div>
+            <div class="petal front"></div>
+            <div class="petal front"></div>
+            <div class="petal back"></div>
+            <div class="petal back"></div>
+            <div class="petal back"></div>
+            <div class="petal back"></div>
+            <div class="petal back"></div>
+            <div class="petal back"></div>
+            <div class="flower-center c1"></div>
+            <div class="flower-center c2"></div>
+            <div class="flower-center c3"></div>
+            <div class="flower-center c4"></div>
+          </div>
+        </div>
+      </div>
+      <p class="spin-hint" id="spinHint">Swipe to spin</p>
+      <p class="message-text">From yours truly</p>
+      <button class="reset-btn" id="resetBtn">Open Again</button>
+    </div>
+  </div>
 
   <script>
-    (function () {
-      var canvas = document.getElementById('scene');
-      var ctx = canvas.getContext('2d');
-      var hint = document.getElementById('hint');
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    const gift = document.getElementById("gift");
+    const reveal = document.getElementById("reveal");
+    const shockwave = document.getElementById("shockwave");
+    const resetBtn = document.getElementById("resetBtn");
+    const flowerStage = document.getElementById("flowerStage");
+    const flower3d = document.getElementById("flower3d");
+    const spinHint = document.getElementById("spinHint");
 
-      var width = 0, height = 0, cx = 0, cy = 0, scale = 0;
+    let particles = [];
+    let animId = null;
 
-      function resize() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        cx = width / 2;
-        cy = height / 2;
-        scale = Math.min(width, height) * 0.4;
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const colors = [
+      "#ff2a5f",
+      "#ffbe0b",
+      "#fb5607",
+      "#ff006e",
+      "#8338ec",
+      "#3a86ff",
+      "#06d6a0",
+      "#ffffff"
+    ];
+
+    function spawnExplosion(x, y) {
+      particles = [];
+      for (let i = 0; i < 140; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 9.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 3 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.018,
+          gravity: 0.12
+        });
+      }
+      if (!animId) animate();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.01);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
-      window.addEventListener('resize', resize);
-      resize();
-
-      var rotX = -0.35;
-      var rotY = 0.2;
-      var velX = 0;
-      var velY = 0.004;
-      var isDragging = false;
-      var lastX = 0, lastY = 0;
-
-      function startDrag(x, y) {
-        isDragging = true;
-        lastX = x;
-        lastY = y;
-        hint.style.display = 'none';
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animate);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
+    }
 
-      function moveDrag(x, y) {
-        if (!isDragging) return;
-        var dx = x - lastX;
-        var dy = y - lastY;
-        lastX = x;
-        lastY = y;
-        velY = dx * 0.008;
-        velX = dy * 0.008;
+    /* === 3D Flower Spin Controls (Touch + Mouse + Momentum) === */
+    let rotX = -8;
+    let rotY = 0;
+    let velX = 0;
+    let velY = 0.25; // gentle slow spin when opened
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let spinAnimId = null;
+    let flowerActive = false;
+
+    function updateFlowerTransform() {
+      flower3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+    }
+
+    function spinLoop() {
+      if (!flowerActive) {
+        spinAnimId = null;
+        return;
+      }
+      if (!isDragging) {
         rotY += velY;
         rotX += velX;
+        velX *= 0.94;
+        velY *= 0.96;
+        // Clamp vertical tilt slightly so it stays natural to spin
+        if (rotX > 65) rotX = 65;
+        if (rotX < -65) rotX = -65;
       }
+      updateFlowerTransform();
+      spinAnimId = requestAnimationFrame(spinLoop);
+    }
 
-      function endDrag() { isDragging = false; }
+    function startDrag(x, y) {
+      isDragging = true;
+      lastX = x;
+      lastY = y;
+      velX = 0;
+      velY = 0;
+      spinHint.style.opacity = "0";
+    }
 
-      canvas.addEventListener('mousedown', function (e) { startDrag(e.clientX, e.clientY); });
-      window.addEventListener('mousemove', function (e) { moveDrag(e.clientX, e.clientY); });
-      window.addEventListener('mouseup', endDrag);
-
-      canvas.addEventListener('touchstart', function (e) {
-        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchmove', function (e) {
-        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      window.addEventListener('touchend', endDrag);
-
-      function rotate3D(p, rx, ry) {
-        var cosY = Math.cos(ry), sinY = Math.sin(ry);
-        var x = p.x * cosY - p.z * sinY;
-        var z = p.x * sinY + p.z * cosY;
-        var y = p.y;
-        var cosX = Math.cos(rx), sinX = Math.sin(rx);
-        var y2 = y * cosX - z * sinX;
-        var z2 = y * sinX + z * cosX;
-        return { x: x, y: y2, z: z2 };
-      }
-
-      function project(p) {
-        var fov = 3.2;
-        var depth = fov / (fov + p.z + 1.2);
-        return {
-          x: cx + p.x * scale * depth,
-          y: cy + p.y * scale * depth,
-          z: p.z,
-          depth: depth
-        };
-      }
-
-      var particles = [];
-      for (var i = 0; i < 60; i++) {
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: Math.random() * 2 + 0.6,
-          vx: Math.random() * 0.8 + 0.3,
-          vy: (Math.random() - 0.5) * 0.35,
-          alpha: Math.random() * 0.55 + 0.15,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-
-      var windStreaks = [];
-      for (var i = 0; i < 12; i++) {
-        windStreaks.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          len: Math.random() * 120 + 60,
-          speed: Math.random() * 1.4 + 0.7,
-          alpha: Math.random() * 0.08 + 0.03,
-          wave: Math.random() * Math.PI * 2
-        });
-      }
-
-      var petalLayers = [
-        { count: 10, length: 0.95, width: 0.34, tilt: 1.05, curve: 0.35, yOffset: 0.08, hue: 340, light: 54 },
-        { count: 8,  length: 0.78, width: 0.30, tilt: 0.75, curve: 0.30, yOffset: 0.02, hue: 346, light: 64 },
-        { count: 7,  length: 0.56, width: 0.24, tilt: 0.48, curve: 0.26, yOffset: -0.04, hue: 352, light: 74 },
-        { count: 5,  length: 0.36, width: 0.18, tilt: 0.26, curve: 0.20, yOffset: -0.08, hue: 355, light: 84 }
-      ];
-
-      var stamens = [];
-      for (var i = 0; i < 24; i++) {
-        stamens.push({
-          angle: (i / 24) * Math.PI * 2,
-          radius: 0.05 + (i % 3) * 0.045,
-          height: 0.14 + Math.random() * 0.08,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-
-      function drawPetal(layer, angle, time, windStrength) {
-        var flutter = Math.sin(time * 2.2 + angle * 2.5) * 0.055 * windStrength;
-        var steps = 10;
-        var leftEdge = [];
-        var rightEdge = [];
-        var cosA = Math.cos(angle);
-        var sinA = Math.sin(angle);
-        var swayX = Math.sin(time * 1.1) * 0.04 * windStrength;
-
-        for (var i = 0; i <= steps; i++) {
-          var t = i / steps;
-          var w = Math.sin(t * Math.PI) * layer.width * (0.7 + 0.3 * Math.pow(t, 0.5));
-          var r = Math.sin(layer.tilt) * layer.length * t;
-          var cup = -Math.cos(layer.tilt) * layer.length * t - Math.sin(t * Math.PI) * layer.curve + Math.pow(t, 2.2) * flutter;
-
-          var pLx = r, pLy = cup + layer.yOffset, pLz = -w;
-          var pRx = r, pRy = cup + layer.yOffset, pRz = w;
-
-          leftEdge.push(rotate3D({
-            x: pLx * cosA - pLz * sinA + swayX,
-            y: pLy,
-            z: pLx * sinA + pLz * cosA
-          }, rotX, rotY));
-
-          rightEdge.push(rotate3D({
-            x: pRx * cosA - pRz * sinA + swayX,
-            y: pRy,
-            z: pRx * sinA + pRz * cosA
-          }, rotX, rotY));
-        }
-
-        var mid = leftEdge[5];
-        var avgZ = (mid.z + rightEdge[5].z) * 0.5;
-        var shade = Math.max(-12, Math.min(14, -mid.z * 16 - mid.y * 8));
-        var lightness = Math.max(25, Math.min(92, layer.light + shade));
-
-        return {
-          z: avgZ,
-          draw: function () {
-            var ptsL = leftEdge.map(project);
-            var ptsR = rightEdge.map(project);
-            ctx.beginPath();
-            ctx.moveTo(ptsL[0].x, ptsL[0].y);
-            for (var i = 1; i <= steps; i++) ctx.lineTo(ptsL[i].x, ptsL[i].y);
-            for (var i = steps; i >= 0; i--) ctx.lineTo(ptsR[i].x, ptsR[i].y);
-            ctx.closePath();
-
-            var grad = ctx.createLinearGradient(ptsL[0].x, ptsL[0].y, ptsL[steps].x, ptsL[steps].y);
-            grad.addColorStop(0, 'hsl(' + (layer.hue - 10) + ',65%,' + Math.max(20, lightness - 24) + '%)');
-            grad.addColorStop(0.55, 'hsl(' + layer.hue + ',78%,' + lightness + '%)');
-            grad.addColorStop(1, 'hsl(' + (layer.hue + 8) + ',88%,' + Math.min(95, lightness + 14) + '%)');
-            ctx.fillStyle = grad;
-            ctx.fill();
-            ctx.strokeStyle = 'hsla(' + (layer.hue + 10) + ',90%,92%,0.16)';
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        };
-      }
-
-      function drawStem(time, windStrength) {
-        var sway = Math.sin(time * 1.1) * 0.04 * windStrength;
-        var pts = [];
-        for (var i = 0; i <= 12; i++) {
-          var t = i / 12;
-          pts.push(project(rotate3D({
-            x: sway * (1 - t) + Math.sin(t * Math.PI) * 0.06,
-            y: 0.1 + t * 1.35,
-            z: 0
-          }, rotX, rotY)));
-        }
-        return {
-          z: pts[6].z + 0.3,
-          draw: function () {
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-            ctx.strokeStyle = '#2d6a4f';
-            ctx.lineWidth = Math.max(4, scale * 0.028);
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          }
-        };
-      }
-
-      function drawStamens(time, windStrength) {
-        var sway = Math.sin(time * 1.1) * 0.04 * windStrength;
-        return stamens.map(function (s) {
-          var base = rotate3D({
-            x: Math.cos(s.angle) * s.radius * 0.6 + sway,
-            y: -0.02,
-            z: Math.sin(s.angle) * s.radius * 0.6
-          }, rotX, rotY);
-          var flutter = Math.sin(time * 2.5 + s.phase) * 0.018 * windStrength;
-          var tip = rotate3D({
-            x: Math.cos(s.angle) * (s.radius * 1.6) + sway + flutter,
-            y: -s.height,
-            z: Math.sin(s.angle) * (s.radius * 1.6)
-          }, rotX, rotY);
-          return {
-            z: tip.z,
-            draw: function () {
-              var p1 = project(base);
-              var p2 = project(tip);
-              ctx.beginPath();
-              ctx.moveTo(p1.x, p1.y);
-              ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = 'rgba(255,224,130,0.7)';
-              ctx.lineWidth = 1.2 * p2.depth;
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.arc(p2.x, p2.y, Math.max(1.6, 3.2 * p2.depth), 0, Math.PI * 2);
-              ctx.fillStyle = '#ffd166';
-              ctx.fill();
-            }
-          };
-        });
-      }
-
-      function drawAtmosphere(time) {
-        for (var i = 0; i < windStreaks.length; i++) {
-          var s = windStreaks[i];
-          s.x += s.speed + Math.sin(time * 0.6) * 0.4;
-          if (s.x - s.len > width) { s.x = -s.len; s.y = Math.random() * height; }
-          var yOff = Math.sin(time * 1.4 + s.wave) * 14;
-          var grad = ctx.createLinearGradient(s.x, s.y + yOff, s.x + s.len, s.y + yOff);
-          grad.addColorStop(0, 'rgba(255,255,255,0)');
-          grad.addColorStop(0.5, 'rgba(220,235,255,' + s.alpha + ')');
-          grad.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y + yOff);
-          ctx.quadraticCurveTo(s.x + s.len * 0.5, s.y + yOff - 10, s.x + s.len, s.y + yOff);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-        for (var i = 0; i < particles.length; i++) {
-          var p = particles[i];
-          p.x += p.vx + Math.sin(time * 0.8 + p.phase) * 0.35;
-          p.y += p.vy + Math.cos(time * 0.6 + p.phase) * 0.25;
-          if (p.x > width + 10) p.x = -10;
-          if (p.y > height + 10) p.y = -10;
-          if (p.y < -10) p.y = height + 10;
-          var twinkle = 0.7 + 0.3 * Math.sin(time * 2 + p.phase);
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,235,195,' + (p.alpha * twinkle) + ')';
-          ctx.fill();
-        }
-      }
-
-      function animate(now) {
-        var time = (now || 0) * 0.001;
-        var windStrength = 0.85 + 0.45 * Math.sin(time * 0.55);
-        ctx.clearRect(0, 0, width, height);
-
-        if (!isDragging) {
-          rotY += velY;
-          rotX += velX;
-          velX *= 0.94;
-          velY = velY * 0.95 + 0.0015 * 0.05;
-        }
-
-        drawAtmosphere(time);
-
-        var queue = [drawStem(time, windStrength)];
-        for (var l = 0; l < petalLayers.length; l++) {
-          var layer = petalLayers[l];
-          for (var i = 0; i < layer.count; i++) {
-            queue.push(drawPetal(layer, (i / layer.count) * Math.PI * 2 + l * 0.45, time, windStrength));
-          }
-        }
-        var sItems = drawStamens(time, windStrength);
-        for (var i = 0; i < sItems.length; i++) queue.push(sItems[i]);
-
-        queue.sort(function (a, b) { return b.z - a.z; });
-        for (var i = 0; i < queue.length; i++) queue[i].draw();
-
-        requestAnimationFrame(animate);
-      }
-
-      requestAnimationFrame(animate);
-    })();
-  </script>
-</body>
-</html>
+    function moveDrag(x, y) {
+      if (!isDragging) return;
+      const dx = x - lastX;
+      const dy = y - lastY;
+      lastX = x;
+      lastY = y;
+      velY = dx * 0.55;
+      velX = -dy * 0.45;
+      rotY += velY;
+      rotX += velX;
+      if (
