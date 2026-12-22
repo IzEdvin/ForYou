@@ -48,10 +48,15 @@
 
     /* Glowing shiny gift box */
     .gift-wrapper {
+      position: relative;
+      z-index: 10;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
       transition: transform 0.3s ease, opacity 0.35s ease;
       animation: float 3s ease-in-out infinite;
     }
@@ -213,6 +218,7 @@
     /* Revealed 3D red flower + text */
     .reveal {
       position: absolute;
+      z-index: 5;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -327,7 +333,7 @@
     .petal.front:nth-child(5) { transform: rotate(240deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
     .petal.front:nth-child(6) { transform: rotate(300deg) translateY(-6px) rotateX(-16deg) translateZ(6px); }
 
-    /* Slight back layer of 6 petals for real 3D thickness when spun around */
+    /* Back layer of 6 petals for 3D thickness when spun around */
     .petal.back:nth-child(7)  { transform: rotate(30deg)  translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
     .petal.back:nth-child(8)  { transform: rotate(90deg)  translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
     .petal.back:nth-child(9)  { transform: rotate(150deg) translateY(-6px) rotateX(14deg) translateZ(-6px); filter: brightness(0.82); }
@@ -401,7 +407,7 @@
   <div class="shockwave" id="shockwave"></div>
 
   <div class="scene">
-    <div class="gift-wrapper" id="gift" role="button" aria-label="Open gift box">
+    <div class="gift-wrapper" id="gift" role="button" tabindex="0" aria-label="Open gift box">
       <div class="bow"></div>
       <div class="gift-lid">
         <div class="gift-ribbon-v"></div>
@@ -441,7 +447,7 @@
       </div>
       <p class="spin-hint" id="spinHint">Swipe to spin</p>
       <p class="message-text">From yours truly</p>
-      <button class="reset-btn" id="resetBtn">Open Again</button>
+      <button class="reset-btn" id="resetBtn" type="button">Open Again</button>
     </div>
   </div>
 
@@ -527,11 +533,11 @@
       }
     }
 
-    /* === 3D Flower Spin Controls (Touch + Mouse + Momentum) === */
+    /* === 3D Flower Spin Controls (Pointer + Touch + Momentum) === */
     let rotX = -8;
     let rotY = 0;
     let velX = 0;
-    let velY = 0.25; // gentle slow spin when opened
+    let velY = 0.25;
     let isDragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -552,7 +558,6 @@
         rotX += velX;
         velX *= 0.94;
         velY *= 0.96;
-        // Clamp vertical tilt slightly so it stays natural to spin
         if (rotX > 65) rotX = 65;
         if (rotX < -65) rotX = -65;
       }
@@ -579,4 +584,81 @@
       velX = -dy * 0.45;
       rotY += velY;
       rotX += velX;
-      if (
+      if (rotX > 65) rotX = 65;
+      if (rotX < -65) rotX = -65;
+      updateFlowerTransform();
+    }
+
+    function endDrag() {
+      isDragging = false;
+    }
+
+    flowerStage.addEventListener("pointerdown", (e) => {
+      flowerStage.setPointerCapture(e.pointerId);
+      startDrag(e.clientX, e.clientY);
+    });
+    flowerStage.addEventListener("pointermove", (e) => moveDrag(e.clientX, e.clientY));
+    flowerStage.addEventListener("pointerup", endDrag);
+    flowerStage.addEventListener("pointercancel", endDrag);
+
+    let giftOpened = false;
+    let tapStartX = 0;
+    let tapStartY = 0;
+
+    function openGift() {
+      if (giftOpened) return;
+      giftOpened = true;
+
+      const rect = gift.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      gift.classList.add("hidden");
+      shockwave.classList.remove("active");
+      void shockwave.offsetWidth;
+      shockwave.style.left = cx + "px";
+      shockwave.style.top = cy + "px";
+      shockwave.style.transform = "translate(-50%, -50%)";
+      shockwave.classList.add("active");
+
+      spawnExplosion(cx, cy);
+      reveal.classList.add("show");
+      spinHint.style.opacity = "1";
+      flowerActive = true;
+      rotX = -8;
+      rotY = 0;
+      velX = 0;
+      velY = 0.35;
+      if (!spinAnimId) spinLoop();
+    }
+
+    function resetGift() {
+      giftOpened = false;
+      reveal.classList.remove("show");
+      shockwave.classList.remove("active");
+      gift.classList.remove("hidden");
+      flowerActive = false;
+    }
+
+    gift.addEventListener("pointerdown", (e) => {
+      tapStartX = e.clientX;
+      tapStartY = e.clientY;
+    });
+
+    gift.addEventListener("pointerup", (e) => {
+      const moved = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
+      if (moved < 18) openGift();
+    });
+
+    gift.addEventListener("click", openGift);
+    gift.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openGift();
+      }
+    });
+
+    resetBtn.addEventListener("click", resetGift);
+  </script>
+</body>
+</html>
