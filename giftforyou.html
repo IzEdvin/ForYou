@@ -1,80 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A letter for you</title>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@1&family=Reenie+Beanie&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;color:#eee6d3;font-family:'EB Garamond',serif;font-style:italic;text-align:center;overflow-x:hidden;
-background:radial-gradient(circle at 100% 0,#e9b35b55,transparent 25%),repeating-linear-gradient(90deg,#0000 0 78px,#0006 78px 80px),#10231f}
-.hide{display:none!important}
-.paper{width:min(92vw,440px);background:#f6eeda;color:#3b3228;padding:28px 24px;text-align:left;box-shadow:0 15px 40px #0009}
-h1{font-size:22px;font-weight:400;text-align:center;margin-bottom:16px}
-input,textarea{width:100%;border:0;border-bottom:1px solid #c9bb9b;background:none;font:26px 'Reenie Beanie',cursive;color:#3b3228;margin:2px 0 14px;outline:0;resize:none}
-button{width:100%;border:0;border-radius:8px;padding:12px;background:#a92835;color:#f6eeda;font:italic 20px 'EB Garamond',serif;cursor:pointer;margin-top:8px}
-#env{width:min(80vw,340px);height:min(54vw,230px);margin:auto;position:relative;background:#efe3c6;box-shadow:0 15px 40px #000a;transform:rotate(-3deg);cursor:grab;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .15s}
-#env:before{content:"";position:absolute;inset:0 0 42% 0;background:#f8efd8;clip-path:polygon(0 0,100% 0,50% 100%)}
-#band{position:absolute;top:58%;left:0;right:0;height:5px;background:#4f7f72}
-#band:after{content:"❀ ✿ ❀      ❀ ✿ ❀";white-space:pre;position:absolute;left:0;right:0;top:-15px;color:#fff;font-size:24px;text-shadow:0 1px 3px #355}
-#seal{position:absolute;left:calc(50% - 30px);top:calc(58% - 30px);width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c8414c,#7d131f);box-shadow:0 3px 6px #0008;font-size:28px;line-height:58px;color:#f3c3b5}
-.shake{animation:s .4s}
-@keyframes s{25%{transform:rotate(3deg) translateX(8px)}75%{transform:rotate(-8deg) translateX(-8px)}}
-#name{font-size:44px}
-#time{font-size:48px;font-variant-numeric:tabular-nums}
-#tease{font:30px 'Reenie Beanie',cursive;min-height:36px}
-#big{font-size:min(36vw,220px);color:#ffe9b8;text-shadow:0 0 30px #ffb84d;position:relative;z-index:2}
-#letter{font:30px/1.3 'Reenie Beanie',cursive;white-space:pre-wrap;overflow-wrap:anywhere;animation:up 1.2s}
-@keyframes up{from{opacity:0;transform:translateY(60px)}}
-canvas{position:fixed;inset:0;pointer-events:none}
-</style>
-</head>
-<body>
-<div id="write" class="paper">
-  <h1>Write a letter they can't open until midnight</h1>
-  To <input id="to" placeholder="their name" maxlength="30">
-  Your letter <textarea id="msg" rows="3" placeholder="the thing you want them to read first" maxlength="300"></textarea>
-  From <input id="from" placeholder="your name" maxlength="30">
-  <button id="go">Seal it</button>
-</div>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Letter for Midnight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #061b18;
+      --bg-mid: #0c2f29;
+      --bg-light: #12433b;
+      --gold: #f5d88b;
+      --gold-soft: #d9be78;
+      --cream: #f4efe6;
+      --paper: #efe6d5;
+      --ink: #2b2620;
+      --seal-red: #9f231e;
+      --seal-dark: #6f1410;
+      --ribbon: #2f7d78;
+    }
 
-<div id="wait" class="hide">
-  <div id="env"><div id="band"></div><div id="seal">◷</div></div>
-  <p style="margin-top:24px">a letter for</p>
-  <div id="name"></div>
-  <div id="time"></div>
-  <p>opens at midnight</p>
-  <div id="tease"></div>
-  <button id="copy" class="hide">Copy link to send</button>
-</div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-<div id="big" class="hide"></div>
-<div id="letter" class="paper hide"></div>
-<canvas id="c"></canvas>
+    body {
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--cream);
+      background-color: var(--bg-dark);
+      /* Vertical ribbed emerald curtain texture */
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(28, 92, 82, 0.45), rgba(4, 15, 13, 0.96) 72%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 1px,
+          transparent 1px,
+          transparent 7px,
+          rgba(0, 0, 0, 0.22) 7px,
+          rgba(0, 0, 0, 0.22) 14px
+        );
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
 
-<script>
-const $ = id => document.getElementById(id);
-const show = id => ['write','wait','big','letter'].forEach(x => $(x).classList.toggle('hide', x !== id));
-const midnight = new Date(2027, 0, 1).getTime();
-let data, target = midnight, tries = 0, timer, done = false;
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-function start() {
-  $('name').textContent = data.to;
-  show('wait');
-  timer = setInterval(tick, 200);
-  tick();
-}
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(244, 239, 230, 0.72);
+      z-index: 20;
+    }
 
-function tick() {
-  const s = Math.ceil((target - Date.now()) / 1000);
-  if (s <= 0) return party();
-  if (s <= 3) { show('big'); $('big').textContent = s; return; }
-  $('time').textContent = [s / 3600, s % 3600 / 60, s % 60]
-    .map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
-}
+    .topbar button {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 216, 139, 0.3);
+      color: var(--cream);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background 0.2s;
+    }
 
-const env = $('env');
-let startX, startY, moved, held, holdTimer, active = false;
+    .topbar button:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
 
-functio
+    /* Views */
+    .view {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 960px;
+      padding: 24px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Torn-edge parchment paper */
+    .parchment {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255
