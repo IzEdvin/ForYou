@@ -33,7 +33,6 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       color: var(--cream);
       background-color: var(--bg-dark);
-      /* Vertical ribbed emerald curtain texture */
       background-image:
         radial-gradient(circle at 50% 45%, rgba(28, 92, 82, 0.45), rgba(4, 15, 13, 0.96) 72%),
         repeating-linear-gradient(
@@ -61,7 +60,6 @@
       z-index: 1;
     }
 
-    /* Top bar */
     .topbar {
       position: fixed;
       top: 0;
@@ -93,7 +91,6 @@
       background: rgba(255, 255, 255, 0.16);
     }
 
-    /* Views */
     .view {
       position: relative;
       z-index: 5;
@@ -115,7 +112,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Torn-edge parchment paper */
     .parchment {
       background:
         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.4), transparent 60%),
@@ -127,7 +123,6 @@
       position: relative;
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
       border-radius: 2px;
-      /* Subtle jagged torn paper edge */
       clip-path: polygon(
         0% 2%, 3% 0%, 8% 1.5%, 14% 0%, 21% 1.2%, 29% 0%, 37% 1.5%, 45% 0.2%,
         54% 1.4%, 63% 0%, 71% 1.3%, 79% 0%, 88% 1.6%, 95% 0%, 100% 1.8%,
@@ -138,7 +133,6 @@
       );
     }
 
-    /* Composer View */
     .composer-title {
       font-size: 2rem;
       font-style: italic;
@@ -245,7 +239,6 @@
       font-size: 11px;
     }
 
-    /* Locked Envelope View */
     .locked-layout {
       display: flex;
       align-items: center;
@@ -290,7 +283,6 @@
       overflow: hidden;
     }
 
-    /* Flap lines */
     .envelope::before {
       content: "";
       position: absolute;
@@ -313,7 +305,6 @@
       z-index: 2;
     }
 
-    /* Teal ribbon across envelope */
     .ribbon {
       position: absolute;
       left: 0;
@@ -326,7 +317,6 @@
       z-index: 3;
     }
 
-    /* Tiny white floral accents */
     .sprig {
       position: absolute;
       top: 50%;
@@ -338,7 +328,6 @@
       pointer-events: none;
     }
 
-    /* Wax seal */
     .wax-seal {
       position: absolute;
       top: 50%;
@@ -373,7 +362,6 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
 
-    /* Right side countdown text */
     .countdown-panel {
       text-align: center;
       min-width: 240px;
@@ -442,7 +430,6 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* Midnight Year Reveal View */
     .year-reveal {
       text-align: center;
     }
@@ -458,7 +445,6 @@
       animation: pop 1.2s ease forwards;
     }
 
-    /* Final Letter View */
     .letter-content {
       font-family: 'Caveat', cursive;
       font-size: 2.35rem;
@@ -517,7 +503,6 @@
     </div>
   </div>
 
-  <!-- 1. Composer View -->
   <section id="composerView" class="view active">
     <div class="parchment">
       <h1 class="composer-title">Write a letter they can't open until midnight</h1>
@@ -548,7 +533,6 @@
     </div>
   </section>
 
-  <!-- 2. Locked Envelope View -->
   <section id="lockedView" class="view">
     <div class="locked-layout">
       <div id="envelopeWrap" class="envelope-wrap" aria-label="Sealed envelope">
@@ -556,7 +540,6 @@
           <div class="envelope-flap"></div>
           <div class="ribbon"></div>
         </div>
-        <!-- Subtle floral sprig SVG -->
         <svg class="sprig" viewBox="0 0 140 110" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M70 55 C52 38, 34 26, 18 18" stroke="#477a66" stroke-width="1.6" stroke-linecap="round"/>
           <path d="M70 55 C90 42, 108 32, 124 22" stroke="#477a66" stroke-width="1.6" stroke-linecap="round"/>
@@ -587,14 +570,12 @@
     </div>
   </section>
 
-  <!-- 3. Year Reveal View -->
   <section id="yearView" class="view">
     <div class="year-reveal">
       <div class="year-text">2027</div>
     </div>
   </section>
 
-  <!-- 4. Opened Letter View -->
   <section id="letterView" class="view">
     <div class="parchment">
       <div id="finalTo" class="letter-content letter-to">Claire,</div>
@@ -605,7 +586,6 @@
   </section>
 
   <script>
-    // Target: Midnight Jan 1, 2027 (user's local time)
     const TARGET_YEAR = 2027;
     let targetTime = new Date(TARGET_YEAR, 0, 1, 0, 0, 0).getTime();
 
@@ -728,7 +708,6 @@
       }, 2600);
     }
 
-    // Envelope click (early open attempt)
     const envelopeWrap = document.getElementById("envelopeWrap");
     const teaseMsg = document.getElementById("teaseMsg");
     let teaseTimeout;
@@ -746,7 +725,6 @@
       teaseTimeout = setTimeout(() => teaseMsg.classList.remove("show"), 1600);
     });
 
-    // Seal button (Composer)
     document.getElementById("sealBtn").addEventListener("click", () => {
       const to = document.getElementById("toInput").value.trim() || "You";
       const from = document.getElementById("fromInput").value.trim();
@@ -774,9 +752,8 @@
       startLockedMode(letterData);
     });
 
-    // Topbar buttons
     document.getElementById("testMidnightBtn").addEventListener("click", () => {
-      targetTime = Date.now() + 3400; // Jump to 3-2-1 countdown
+      targetTime = Date.now() + 3400;
     });
 
     document.getElementById("writeNewBtn").addEventListener("click", () => {
@@ -790,7 +767,6 @@
       showView("composer");
     });
 
-    // Check URL hash on load
     if (location.hash.startsWith("#letter=")) {
       const parsed = decodeData(location.hash.slice(8));
       if (parsed && parsed.msg) {
@@ -798,7 +774,6 @@
       }
     }
 
-    // Minimalist golden fireworks canvas
     const canvas = document.getElementById("fireworksCanvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
