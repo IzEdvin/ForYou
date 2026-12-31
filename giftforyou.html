@@ -497,10 +497,6 @@
 
   <div class="topbar">
     <span id="topLabel">a letter for midnight</span>
-    <div style="display:flex; gap:8px;">
-      <button id="testMidnightBtn" style="display:none;" title="Preview the 3-2-1 midnight reveal">Preview Midnight</button>
-      <button id="writeNewBtn" style="display:none;">Write your own</button>
-    </div>
   </div>
 
   <section id="composerView" class="view active">
@@ -645,8 +641,6 @@
       document.getElementById("topLabel").textContent = `a letter for ${data.to}`;
       document.getElementById("lockedTo").textContent = data.to;
       document.getElementById("sealInitial").textContent = (data.from || data.to || "♥").trim().charAt(0).toUpperCase();
-      document.getElementById("testMidnightBtn").style.display = "inline-block";
-      document.getElementById("writeNewBtn").style.display = "inline-block";
 
       showView("locked");
       clearInterval(timerInterval);
@@ -688,7 +682,6 @@
 
     function triggerMidnightReveal() {
       revealed = true;
-      document.getElementById("testMidnightBtn").style.display = "none";
       showView("year");
       startFireworks();
 
@@ -750,21 +743,6 @@
       const encoded = encodeData(letterData);
       location.hash = `letter=${encoded}`;
       startLockedMode(letterData);
-    });
-
-    document.getElementById("testMidnightBtn").addEventListener("click", () => {
-      targetTime = Date.now() + 3400;
-    });
-
-    document.getElementById("writeNewBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      targetTime = new Date(TARGET_YEAR, 0, 1, 0, 0, 0).getTime();
-      history.replaceState(null, "", location.pathname);
-      document.getElementById("topLabel").textContent = "a letter for midnight";
-      document.getElementById("testMidnightBtn").style.display = "none";
-      document.getElementById("writeNewBtn").style.display = "none";
-      document.getElementById("shareBox").classList.remove("show");
-      showView("composer");
     });
 
     if (location.hash.startsWith("#letter=")) {
